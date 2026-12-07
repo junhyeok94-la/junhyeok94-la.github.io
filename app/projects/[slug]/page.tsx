@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { PortfolioFooter, PortfolioHeader } from '@/components/portfolio-shell';
-import { caseStudies, projects } from '@/lib/content';
+import { portfolioProjects } from '@/lib/content';
 import styles from '@/components/portfolio.module.css';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return caseStudies.map((item) => ({ slug: item.id }));
+  return portfolioProjects.map(({ project }) => ({ slug: project.id }));
 }
 
 export async function generateMetadata({
@@ -19,11 +19,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((item) => item.id === slug);
-  const study = caseStudies.find((item) => item.id === slug);
+  const entry = portfolioProjects.find(({ project }) => project.id === slug);
   return {
-    title: `${project?.title ?? '프로젝트'} | 나준혁`,
-    description: study?.overview,
+    title: `${entry?.project.title ?? '프로젝트'} | 나준혁`,
+    description: entry?.study.overview,
   };
 }
 
@@ -33,12 +32,11 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const study = caseStudies.find((item) => item.id === slug);
-  const project = projects.find((item) => item.id === slug);
-  if (!study || !project) notFound();
-  const next =
-    caseStudies[(caseStudies.indexOf(study) + 1) % caseStudies.length];
-  const nextProject = projects.find((item) => item.id === next.id)!;
+  const index = portfolioProjects.findIndex(({ project }) => project.id === slug);
+  const entry = portfolioProjects[index];
+  if (!entry) notFound();
+  const { study, project } = entry;
+  const nextProject = (portfolioProjects[index + 1] ?? portfolioProjects[0]).project;
 
   return (
     <main className={styles.site}>
@@ -245,7 +243,7 @@ export default async function ProjectPage({
           </div>}
           <p className={styles.scopeNote}>{study.limits}</p>
         </section>
-        <Link className={styles.nextProject} href={`/projects/${next.id}/`}>
+        <Link className={styles.nextProject} href={`/projects/${nextProject.id}/`}>
           <span>다음 프로젝트</span>
           <strong>{nextProject.title}</strong>
           <ArrowUpRight />

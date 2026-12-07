@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Award } from 'lucide-react';
 import { PortfolioFooter, PortfolioHeader } from '@/components/portfolio-shell';
 import { ProjectDiagramImage } from '@/components/project-diagram-image';
-import { caseStudies, projects, popTalk } from '@/lib/content';
+import { popTalk, portfolioProjects } from '@/lib/content';
 import styles from '@/components/portfolio.module.css';
 
 export default function Home() {
-  const platforms = caseStudies.filter((item) => item.type === 'platform');
-  const webProjects = caseStudies.filter((item) => item.type === 'web');
+  const platforms = portfolioProjects.filter(({ study }) => study.type === 'platform');
+  const webProjects = portfolioProjects.filter(({ study }) => study.type === 'web');
   return (
     <main className={styles.site}>
       <PortfolioHeader />
@@ -29,8 +29,7 @@ export default function Home() {
           </div>
         </div>
         <div className={styles.projectGrid}>
-          {platforms.map((study, index) => {
-            const project = projects.find((item) => item.id === study.id)!;
+          {platforms.map(({ study, project }, index) => {
             return (
               <Link
                 className={styles.projectCard}
@@ -47,10 +46,16 @@ export default function Home() {
                 <h3>{project.title}</h3>
                 <p className={styles.cardQuestion}>{study.question}</p>
                 <div className={styles.cardImage}>
-                  <ProjectDiagramImage
-                    src={study.architecture.image!}
-                    alt={study.architecture.alt!}
-                  />
+                  {study.architecture.image ? (
+                    <ProjectDiagramImage
+                      src={study.architecture.image}
+                      alt={study.architecture.alt ?? study.architecture.title}
+                    />
+                  ) : (
+                    <ol className={styles.cardSteps} aria-label={study.architecture.title}>
+                      {study.architecture.steps?.map((step) => <li key={step}>{step}</li>)}
+                    </ol>
+                  )}
                 </div>
                 <div className={styles.cardBottom}>
                   <div className={styles.tags}>
@@ -70,8 +75,7 @@ export default function Home() {
           <h3>웹 업무 시스템 개발</h3>
         </div>
         <div className={styles.webGrid}>
-          {webProjects.map((study) => {
-            const project = projects.find((item) => item.id === study.id)!;
+          {webProjects.map(({ study, project }) => {
             return (
               <Link
                 className={styles.webCard}

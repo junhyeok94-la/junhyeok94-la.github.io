@@ -1,127 +1,173 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { z } from 'zod';
 
-export type Profile = {
-  updatedAt: string;
-  name: string;
-  nameEn: string;
-  role: string;
-  email: string;
-};
-export type Achievement = {
-  title: string;
-  problem: string;
-  action: string;
-  result: string;
-  summary?: string;
-};
-export type Contribution = { rate: string; basis: string };
-export type Project = {
-  id: string;
-  title: string;
-  category: string;
-  period: string;
-  role: string;
-  contribution?: Contribution;
-  company: string;
-  featured: boolean;
-  award?: string;
-  detailPath?: string;
-  summary: string;
-  stack: string[];
-  achievements: Achievement[];
-};
-export type CaseFigure = {
-  title: string;
-  image: string;
-  maxWidth?: number;
-  alt: string;
-  caption: string;
-};
-export type CaseStudy = {
-  id: string;
-  type: 'platform' | 'web';
-  label: string;
-  question: string;
-  overview: string;
-  scope: string[];
-  serviceContext?: {
-    title: string;
-    description: string;
-    items: string[];
-    note: string;
-  };
-  architecture: {
-    title: string;
-    description: string;
-    image?: string;
-    alt?: string;
-    steps?: string[];
-    caption: string;
-  };
-  figures: CaseFigure[];
-  publicMaterialsTitle?: string;
-  publicMaterialsNote?: string;
-  publicMaterials?: Array<{
-    title: string;
-    url: string;
-    publisher: string;
-    date: string;
-    description: string;
-    image?: string;
-    width?: number;
-    height?: number;
-    credit?: string;
-  }>;
-  results: string[];
-  limits: string;
-  takeaway: string;
-};
-export type PopTalk = {
-  title: string;
-  subtitle: string;
-  context: string;
-  period: string;
-  team: string;
-  award: string;
-  role: string;
-  overview: string;
-  problem: string[];
-  values: Array<{ name: string; description: string }>;
-  contributions: Array<{ area: string; title: string; description: string }>;
-  productViews: Array<{
-    title: string;
-    description: string;
-    image: string;
-    width: number;
-    height: number;
-    alt: string;
-  }>;
-  demoSnapshot: Array<{ label: string; value: string }>;
-  dataFlow: string[];
-  agentFlow: Array<{ stage: string; detail: string }>;
-  architecture: Array<{ layer: string; detail: string }>;
-  stack: Record<string, string[]>;
-  roadmap: Array<{ title: string; description: string }>;
-  sourcesNote: string;
-  logExamples: Array<{
-    id: string;
-    rawFile: string;
-    title: string;
-    description: string;
-    image: string;
-    width: number;
-    height: number;
-    alt: string;
-  }>;
-};
-function loadYaml<T>(filename: string): T {
-  return parse(
-    readFileSync(join(process.cwd(), 'content', filename), 'utf8'),
-  ) as T;
+const text = z.string().refine((value) => value.trim().length > 0, 'Expected non-empty text');
+const textList = z.array(text);
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Expected a lowercase URL slug');
+const dimension = z.number().int().positive();
+const webUrl = z.url({ protocol: /^https?$/ });
+
+const publicFile = z.string().refine((value) => {
+  if (!/^\/(?:[\w-]+\/)*[\w.-]+$/.test(value)) return false;
+  return statSync(join(process.cwd(), 'public', value), { throwIfNoEntry: false })?.isFile();
+}, 'Expected a path to an existing file under public/');
+const diagram = publicFile.refine((value) => value.endsWith('.svg'), 'Expected an SVG diagram');
+
+const profileSchema = z.object({
+  updatedAt: text,
+  name: text,
+  nameEn: text,
+  role: text,
+  email: z.email(),
+});
+const projectSchema = z.object({
+  id: slug,
+  title: text,
+  category: text,
+  period: text,
+  role: text,
+  contribution: z.object({ rate: text, basis: text }).optional(),
+  company: text,
+  featured: z.boolean(),
+  award: text.optional(),
+  detailPath: text.optional(),
+  summary: text,
+  stack: textList,
+  achievements: z.array(z.object({
+    title: text,
+    problem: text,
+    action: text,
+    result: text,
+    summary: text.optional(),
+  })),
+});
+const architectureSchema = z.object({
+  title: text,
+  description: text,
+  image: diagram.optional(),
+  alt: text.optional(),
+  steps: textList.optional(),
+  caption: text,
+}).superRefine(({ image, alt, steps }, ctx) => {
+  if (image && !alt) {
+    ctx.addIssue({ code: 'custom', path: ['alt'], message: 'Required for a diagram' });
+  }
+  if (!image && !steps?.length) {
+    ctx.addIssue({ code: 'custom', path: ['steps'], message: 'Add at least one step when there is no diagram' });
+  }
+});
+const publicMaterialSchema = z.object({
+  title: text,
+  url: webUrl,
+  publisher: text,
+  date: text,
+  description: text,
+  image: z.union([webUrl, publicFile]).optional(),
+  width: dimension.optional(),
+  height: dimension.optional(),
+  credit: text.optional(),
+}).superRefine(({ image, width, height }, ctx) => {
+  if (!image) return;
+  if (!width) ctx.addIssue({ code: 'custom', path: ['width'], message: 'Required for an image' });
+  if (!height) ctx.addIssue({ code: 'custom', path: ['height'], message: 'Required for an image' });
+});
+const caseStudySchema = z.object({
+  id: slug.refine((id) => id !== 'pop-talk', 'This route belongs to the Pop Talk page'),
+  type: z.enum(['platform', 'web']),
+  label: text,
+  question: text,
+  overview: text,
+  scope: textList,
+  serviceContext: z.object({ title: text, description: text, items: textList, note: text }).optional(),
+  architecture: architectureSchema,
+  figures: z.array(z.object({
+    title: text,
+    image: diagram,
+    maxWidth: dimension.optional(),
+    alt: text,
+    caption: text,
+  })),
+  publicMaterialsTitle: text.optional(),
+  publicMaterialsNote: text.optional(),
+  publicMaterials: z.array(publicMaterialSchema).optional(),
+  results: textList,
+  limits: text,
+  takeaway: text,
+});
+const imageExample = z.object({
+  title: text,
+  description: text,
+  image: publicFile,
+  width: dimension,
+  height: dimension,
+  alt: text,
+});
+const popTalkSchema = z.object({
+  title: text,
+  subtitle: text,
+  context: text,
+  period: text,
+  team: text,
+  award: text,
+  role: text,
+  overview: text,
+  problem: textList,
+  values: z.array(z.object({ name: text, description: text })),
+  contributions: z.array(z.object({ area: text, title: text, description: text })),
+  productViews: z.tuple([imageExample], imageExample),
+  demoSnapshot: z.array(z.object({ label: text, value: text })),
+  dataFlow: textList,
+  agentFlow: z.array(z.object({ stage: text, detail: text })),
+  architecture: z.array(z.object({ layer: text, detail: text })),
+  stack: z.record(text, textList),
+  roadmap: z.array(z.object({ title: text, description: text })),
+  sourcesNote: text,
+  logExamples: uniqueIds(imageExample.extend({ id: slug, rawFile: publicFile })),
+});
+
+function uniqueIds<T extends z.ZodType<{ id: string }>>(schema: T) {
+  return z.array(schema).superRefine((items, ctx) => {
+    const seen = new Set<string>();
+    for (const [index, item] of items.entries()) {
+      if (seen.has(item.id)) {
+        ctx.addIssue({ code: 'custom', path: [index, 'id'], message: `Duplicate ID "${item.id}"` });
+      }
+      seen.add(item.id);
+    }
+  });
 }
-export const profile = loadYaml<Profile>('profile.yaml');
-export const projects = loadYaml<Project[]>('projects.yaml');
-export const popTalk = loadYaml<PopTalk>('pop-talk.yaml');
-export const caseStudies = loadYaml<CaseStudy[]>('case-studies.yaml');
+
+function loadYaml<T>(filename: string, schema: z.ZodType<T>): T {
+  const path = `content/${filename}`;
+  let data: unknown;
+  try {
+    data = parse(readFileSync(join(process.cwd(), path), 'utf8'));
+  } catch (cause) {
+    throw new Error(`Unable to read YAML from ${path}`, { cause });
+  }
+
+  const result = schema.safeParse(data);
+  if (result.success) return result.data;
+
+  const issues = result.error.issues.map(({ path: field, message }) =>
+    `  ${field.join('.') || '(root)'}: ${message}`,
+  );
+  throw new Error(`Invalid portfolio content in ${path}:\n${issues.join('\n')}`);
+}
+
+export const profile = loadYaml('profile.yaml', profileSchema);
+export const popTalk = loadYaml('pop-talk.yaml', popTalkSchema);
+
+const projects = loadYaml('projects.yaml', uniqueIds(projectSchema));
+const projectsById = new Map(projects.map((project) => [project.id, project]));
+const caseStudies = loadYaml('case-studies.yaml', uniqueIds(caseStudySchema));
+
+export const portfolioProjects = caseStudies.map((study, index) => {
+  const project = projectsById.get(study.id);
+  if (!project) {
+    throw new Error(`Invalid portfolio content in content/case-studies.yaml:\n  ${index}.id: No matching project "${study.id}" in content/projects.yaml`);
+  }
+  return { study, project };
+});

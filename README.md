@@ -36,13 +36,17 @@ npm run build
 
 로컬 공개 사이트는 `http://localhost:3000`입니다. `npm run build`는 공개 웹사이트만 `out/`에 생성합니다. GitHub Actions도 이 빌드만 실행하며 `main`에 반영된 버전을 기존 GitHub Pages에 배포합니다. 이력서 PDF는 배포 과정에서 생성하지 않습니다.
 
+개발 서버를 종료한 뒤 `npm start`를 실행하면 같은 주소에서 `out/`의 정적 빌드 결과를 미리 볼 수 있습니다.
+
 ### 프로젝트 추가·수정
 
 1. `content/projects.yaml`에 ID, 명칭, 기간, 담당 역할, 기술과 문제·실행·성과를 작성합니다.
 2. `content/case-studies.yaml`에 같은 ID로 개요, 담당 범위, 아키텍처, 결과, 회고를 작성합니다. 페이지는 빌드 때 자동 생성됩니다.
 3. 이미지는 `public/projects/{ID}/`에 저장합니다. `architecture.image` 또는 `figures`에 이미지 경로·대체 텍스트·설명을 연결합니다.
 4. 실제 화면과 재구성 도식을 설명에서 구분합니다. 개념도는 확인된 역할 관계만 표현하며 확인되지 않은 서버·API·스키마·성과 수치를 추가하지 않습니다.
-5. 공개 가능한 이미지가 없는 경우 `architecture.steps`로 확인된 기술 구성만 표시합니다. 빈 이미지나 가짜 캡처는 사용하지 않습니다.
+5. 공개 가능한 이미지가 없는 경우 `architecture.steps`에 기술 구성 단계를 작성합니다. 데이터 플랫폼 홈 카드와 상세 페이지에 단계 목록이 표시됩니다.
+
+빌드에서 YAML 필드, 프로젝트 ID 중복·연결, 로컬 파일 경로를 검사합니다. 검증 오류에 표시되는 파일명과 항목 위치에서 값을 수정할 수 있습니다.
 
 기존 검토된 도식은 `python scripts/export-portfolio-figures.py`로 보관 원본에서 추출할 수 있습니다. 상세 사실 기준은 `docs/portfolio-content-notes.md`를 참고합니다.
 

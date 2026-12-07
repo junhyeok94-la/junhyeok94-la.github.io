@@ -50,13 +50,17 @@
       user-select:none; overflow:hidden;
     }
     .node:hover { transform:translateY(-3px) scale(1.02); }
+    button.node { display:block; padding:0; color:inherit; font:inherit; text-align:left; }
+    button.node:focus-visible, .modal:focus-visible, .xbtn:focus-visible {
+      outline:2px solid var(--cyan); outline-offset:3px;
+    }
     .node.active { border-width:2px; transform:translateY(-3px) scale(1.03); }
     .nh { padding:11px 13px 9px; display:flex;flex-direction:column;gap:3px; }
     .ns { font-size:8.5px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
       font-family:'JetBrains Mono',monospace; opacity:.7; }
     .nt { font-size:12px; font-weight:600; line-height:1.3; }
     .nf { font-size:9.5px; color:var(--muted); margin-top:1px; font-family:'JetBrains Mono','Noto Sans KR Variable','Noto Sans KR',monospace; }
-    .nb { height:3px; border-radius:0 0 2px 2px; }
+    .nb { display:block; height:3px; border-radius:0 0 2px 2px; }
 
     /* themes */
     .t-start,.t-end,.t-fin { border-color:var(--green); box-shadow:0 0 16px rgba(34,211,160,.18); }
@@ -158,82 +162,82 @@
     <div class="li"><div class="ld" style="background:#ff4f6b"></div>Fallback</div>
   </div>
 </header>
-<div class="hint">노드를 <span>클릭</span>하면 상세 처리 로직을 확인할 수 있습니다 · ESC로 닫기</div>
+<div class="hint">노드를 <span>선택</span>하면 상세 처리 로직을 확인할 수 있습니다 · ESC로 닫기</div>
 
 <div class="wrap" id="wrap">
   <canvas id="cv"></canvas>
   <div class="graph" id="graph">
 
-    <div class="row"><div class="node t-start" id="n-start" onclick="open_('start')">
-      <div class="nh"><div class="ns">START</div><div class="nt">진입점</div><div class="nf">POST /chat</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-start" id="n-start" onclick="open_('start')">
+      <span class="nh"><span class="ns">START</span><span class="nt">진입점</span><span class="nf">POST /chat</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
-    <div class="row"><div class="node t-val" id="n-01" onclick="open_('01')">
-      <div class="nh"><div class="ns">STEP 01</div><div class="nt">입력 검증</div><div class="nf">validate_input</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-val" id="n-01" onclick="open_('01')">
+      <span class="nh"><span class="ns">STEP 01</span><span class="nt">입력 검증</span><span class="nf">validate_input</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
-    <div class="row"><div class="node t-int" id="n-02" onclick="open_('02')">
-      <div class="nh"><div class="ns">STEP 02</div><div class="nt">의도 분류</div><div class="nf">classify_intent</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-int" id="n-02" onclick="open_('02')">
+      <span class="nh"><span class="ns">STEP 02</span><span class="nt">의도 분류</span><span class="nf">classify_intent</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
-    <div class="row"><div class="node t-ana" id="n-03" onclick="open_('03')">
-      <div class="nh"><div class="ns">STEP 03</div><div class="nt">쿼리 분석</div><div class="nf">analyze_query</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-ana" id="n-03" onclick="open_('03')">
+      <span class="nh"><span class="ns">STEP 03</span><span class="nt">쿼리 분석</span><span class="nf">analyze_query</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
-    <div class="row"><div class="node t-res" id="n-04" onclick="open_('04')">
-      <div class="nh"><div class="ns">STEP 04</div><div class="nt">영화 확정</div><div class="nf">resolve_movie</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-res" id="n-04" onclick="open_('04')">
+      <span class="nh"><span class="ns">STEP 04</span><span class="nt">영화 확정</span><span class="nf">resolve_movie</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
     <!-- STEP 05 branches -->
     <div class="row"><div class="bgrid">
-      <div class="node t-ret" id="n-05a" onclick="open_('05a')">
-        <div class="nh"><div class="ns">05-A</div><div class="nt">기본정보</div><div class="nf">query_movie_info</div></div><div class="nb"></div>
-      </div>
-      <div class="node t-ret" id="n-05b" onclick="open_('05b')">
-        <div class="nh"><div class="ns">05-B</div><div class="nt">평점 조회</div><div class="nf">query_rating</div></div><div class="nb"></div>
-      </div>
-      <div class="node t-ret" id="n-05c" onclick="open_('05c')">
-        <div class="nh"><div class="ns">05-C</div><div class="nt">리뷰 조회</div><div class="nf">retrieve_reviews</div></div><div class="nb"></div>
-      </div>
-      <div class="node t-ret" id="n-05d" onclick="open_('05d')">
-        <div class="nh"><div class="ns">05-D</div><div class="nt">평점+리뷰</div><div class="nf">rating_and_reviews</div></div><div class="nb"></div>
-      </div>
-      <div class="node t-ret" id="n-05e" onclick="open_('05e')">
-        <div class="nh"><div class="ns">05-E</div><div class="nt">영화 추천</div><div class="nf">recommend_movies</div></div><div class="nb"></div>
-      </div>
-      <div class="node t-ret" id="n-05f" onclick="open_('05f')">
-        <div class="nh"><div class="ns">05-F</div><div class="nt">YouTube 링크</div><div class="nf">youtube_review_links</div></div><div class="nb"></div>
-      </div>
-      <div class="node t-ret" id="n-05g" onclick="open_('05g')">
-        <div class="nh"><div class="ns">05-G</div><div class="nt">개봉 일정</div><div class="nf">release_schedule</div></div><div class="nb"></div>
-      </div>
+      <button type="button" aria-haspopup="dialog" class="node t-ret" id="n-05a" onclick="open_('05a')">
+        <span class="nh"><span class="ns">05-A</span><span class="nt">기본정보</span><span class="nf">query_movie_info</span></span><span class="nb"></span>
+      </button>
+      <button type="button" aria-haspopup="dialog" class="node t-ret" id="n-05b" onclick="open_('05b')">
+        <span class="nh"><span class="ns">05-B</span><span class="nt">평점 조회</span><span class="nf">query_rating</span></span><span class="nb"></span>
+      </button>
+      <button type="button" aria-haspopup="dialog" class="node t-ret" id="n-05c" onclick="open_('05c')">
+        <span class="nh"><span class="ns">05-C</span><span class="nt">리뷰 조회</span><span class="nf">retrieve_reviews</span></span><span class="nb"></span>
+      </button>
+      <button type="button" aria-haspopup="dialog" class="node t-ret" id="n-05d" onclick="open_('05d')">
+        <span class="nh"><span class="ns">05-D</span><span class="nt">평점+리뷰</span><span class="nf">rating_and_reviews</span></span><span class="nb"></span>
+      </button>
+      <button type="button" aria-haspopup="dialog" class="node t-ret" id="n-05e" onclick="open_('05e')">
+        <span class="nh"><span class="ns">05-E</span><span class="nt">영화 추천</span><span class="nf">recommend_movies</span></span><span class="nb"></span>
+      </button>
+      <button type="button" aria-haspopup="dialog" class="node t-ret" id="n-05f" onclick="open_('05f')">
+        <span class="nh"><span class="ns">05-F</span><span class="nt">YouTube 링크</span><span class="nf">youtube_review_links</span></span><span class="nb"></span>
+      </button>
+      <button type="button" aria-haspopup="dialog" class="node t-ret" id="n-05g" onclick="open_('05g')">
+        <span class="nh"><span class="ns">05-G</span><span class="nt">개봉 일정</span><span class="nf">release_schedule</span></span><span class="nb"></span>
+      </button>
     </div></div>
     <div class="sp"></div>
 
-    <div class="row"><div class="node t-gen" id="n-06" onclick="open_('06')">
-      <div class="nh"><div class="ns">STEP 06</div><div class="nt">초안 생성</div><div class="nf">generate_answer</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-gen" id="n-06" onclick="open_('06')">
+      <span class="nh"><span class="ns">STEP 06</span><span class="nt">초안 생성</span><span class="nf">generate_answer</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
-    <div class="row"><div class="node t-rev" id="n-07" onclick="open_('07')">
-      <div class="nh"><div class="ns">STEP 07</div><div class="nt">초안 검수</div><div class="nf">review_draft</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-rev" id="n-07" onclick="open_('07')">
+      <span class="nh"><span class="ns">STEP 07</span><span class="nt">초안 검수</span><span class="nf">review_draft</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
-    <div class="row"><div class="node t-fin" id="n-08" onclick="open_('08')">
-      <div class="nh"><div class="ns">STEP 08</div><div class="nt">최종 확정</div><div class="nf">finalize_answer</div></div><div class="nb"></div>
-    </div></div>
+    <div class="row"><button type="button" aria-haspopup="dialog" class="node t-fin" id="n-08" onclick="open_('08')">
+      <span class="nh"><span class="ns">STEP 08</span><span class="nt">최종 확정</span><span class="nf">finalize_answer</span></span><span class="nb"></span>
+    </button></div>
     <div class="sp"></div>
 
     <div class="row" style="gap:160px">
-      <div class="node t-fal" id="n-99" onclick="open_('99')" style="width:170px">
-        <div class="nh"><div class="ns">STEP 99</div><div class="nt">Fallback</div><div class="nf">안전 응답 반환</div></div><div class="nb"></div>
-      </div>
+      <button type="button" aria-haspopup="dialog" class="node t-fal" id="n-99" onclick="open_('99')" style="width:170px">
+        <span class="nh"><span class="ns">STEP 99</span><span class="nt">Fallback</span><span class="nf">안전 응답 반환</span></span><span class="nb"></span>
+      </button>
       <div class="node t-end" id="n-end" style="width:170px">
         <div class="nh"><div class="ns">END</div><div class="nt">응답 반환</div><div class="nf">사용자 전달</div></div><div class="nb"></div>
       </div>
@@ -244,14 +248,14 @@
 
 <!-- MODAL -->
 <div class="overlay" id="overlay" onclick="closeM(event)">
-  <div class="modal" id="modal">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="0">
     <div class="mh">
       <div>
         <div class="mbadge" id="mb"></div>
         <div class="mtitle" id="mt"></div>
         <div class="mfn"   id="mf"></div>
       </div>
-      <button class="xbtn" onclick="closeO()">✕</button>
+      <button type="button" class="xbtn" id="modal-close" aria-label="상세 닫기" onclick="closeO()">✕</button>
     </div>
     <div id="mbody"></div>
   </div>
@@ -429,11 +433,16 @@ const D = {
   },
 };
 
+const overlay = document.getElementById('overlay');
+const modal = document.getElementById('modal');
+const modalClose = document.getElementById('modal-close');
+const graph = document.getElementById('graph');
+let activeNode = null;
+
 function open_(key) {
   const d=D[key]; if(!d) return;
-  document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));
-  const el=document.getElementById('n-'+key);
-  if(el) el.classList.add('active');
+  activeNode = document.getElementById('n-'+key);
+  activeNode.classList.add('active');
   const badge=document.getElementById('mb');
   badge.textContent=d.badge;
   badge.style.cssText=`background:${d.color}22;color:${d.color};border:1px solid ${d.color}44`;
@@ -448,14 +457,29 @@ function open_(key) {
   html+=`</div>`;
   if(d.note) html+=`<div class="note"><strong>📌 설계 의도</strong><br>${d.note}</div>`;
   document.getElementById('mbody').innerHTML=html;
-  document.getElementById('overlay').classList.add('open');
+  graph.inert = true;
+  overlay.classList.add('open');
+  modal.scrollTop = 0;
+  modal.focus({ preventScroll:true });
 }
-function closeM(e){ if(e.target===document.getElementById('overlay')) closeO(); }
+function closeM(e){ if(e.target===overlay) closeO(); }
 function closeO(){
-  document.getElementById('overlay').classList.remove('open');
-  document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));
+  if (!activeNode) return;
+  overlay.classList.remove('open');
+  graph.inert = false;
+  activeNode.classList.remove('active');
+  activeNode.focus({ preventScroll:true });
+  activeNode = null;
 }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeO(); });
+modal.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeO();
+  } else if (event.key === 'Tab') {
+    event.preventDefault();
+    (document.activeElement === modal ? modalClose : modal).focus({ preventScroll:true });
+  }
+});
 
 /* ═══ CANVAS ═══ */
 const wrap2=document.getElementById('wrap');
