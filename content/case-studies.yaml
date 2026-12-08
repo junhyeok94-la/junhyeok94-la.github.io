@@ -1,3 +1,35 @@
+- id: insurance-bi-modernization
+  type: platform
+  label: BI 플랫폼 전환 · 진행 중
+  question: 기존 배치의 실행 조건을 파악하고 적재 결과 검증을 자동화하려면?
+  overview: 보험사의 분석·보고 체계를 Databricks 기반 통합 분석 환경과 Power BI 셀프서비스 BI 환경으로 전환하는 프로젝트입니다. 데이터 BI 영역의 ETL 개발로 중간 투입되어 기존 배치 구조를 분석하고 단위테스트 자동화 노트북을 개발했습니다.
+  scope:
+    - Informatica의 상·하위 워크플로우 연결과 실행 조건을 분석해 Databricks Job·Task 전환 기준 정리
+    - Excel 테스트 목록과 Databricks Task 실행 이력을 매칭해 검증 대상과 실행 회차 선정
+    - 적재 방식별 건수 비교, 재실행별 Delta 테이블 버전 연결, Excel 증적 기록 로직 개발
+  serviceContext:
+    title: Databricks ETL 개발 표준
+    description: 프로젝트의 기존 표준에서는 Databricks Job이 배치의 실행 순서와 조건을 제어하고, Task가 대상 테이블의 적재를 수행합니다.
+    items:
+      - 공통 파라미터에서 기준일·기준월과 환경별 카탈로그를 전달하고, 필요한 배치는 선행 Job의 성공 여부와 원천 데이터 준비 여부를 확인합니다.
+      - Task명과 실행할 노트북·SQL 파일명에 동일한 명명 규칙을 적용합니다. SQL 파일은 실행 전에 값을 치환하고, 실행 조건은 바인딩 파라미터로 전달합니다.
+      - Delete/Insert, Truncate/Insert, Merge 등 적재 방식에 따라 실행 단계를 나누고, 단계별 처리 건수와 실행 상태를 로그에 기록합니다.
+    note: 이 로그를 재사용해 단위테스트 노트북에서 실제 적재 실행과 검증 대상을 연결했습니다.
+  architecture:
+    title: 실행 로그를 활용한 ETL 검증 흐름
+    description: 검증 노트북은 Excel에서 테스트 대상을 읽고 기존 실행 로그에서 적재 Task의 수행 이력을 찾습니다. 실행 상태와 데이터 건수를 검증한 뒤 결과를 기존 Excel 양식에 기록합니다.
+    steps:
+      - Excel에서 테스트 대상 선택
+      - Databricks 로그에서 Task 실행 이력 확인
+      - Task 종료 상태와 적재·재실행 건수 비교
+      - Excel 양식에 검증 결과와 근거 기록
+    caption: 1차 개발본 기준으로 정리한 단위테스트 논리 흐름입니다.
+  figures: []
+  results:
+    - ETL 단위테스트와 Excel 증적 작성을 위한 노트북 1차 개발
+    - 개발 환경 샘플에서 실행 상태 검증의 Pass 판정 확인
+  limits: 프로젝트 진행 중이며 검증 결과는 투입 초기 개발 환경 샘플 기준입니다.
+  takeaway: 테스트 목록과 기존 실행 로그를 연결하면 여러 적재 Job의 검증을 공통 노트북에서 수행할 수 있습니다.
 - id: gs-retail-hbu
   type: platform
   label: 배치 최적화 · 플랫폼 전환
